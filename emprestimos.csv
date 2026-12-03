@@ -9,3 +9,12 @@ id_emp,aluno_id,aluno_nome,livro_id,livro_titulo,data_emprestimo,status
 8,104,Levi gilbert,6,terror das 7 noites,2026-12-03,Devolvido
 9,104,Levi gilbert,2,O Pequeno Príncipe,2026-12-03,Devolvido
 10,101,Yanara,1,Dom Casmurro,2026-12-03,Devolvido
+11,105,carlinhos bonitinho 123,7,51 tons azul,2026-12-03,Devolvido
+12,101,Yanara,1,Dom Casmurro,2026-12-03,Devolvido
+13,101,Yanara,1,Dom Casmurro,2026-12-03,Devolvido
+14,105,carlinhos bonitinho 123,1,Dom Casmurro,2026-12-03,Devolvido
+15,102,levi,2,O Pequeno Príncipe,2026-12-03,Devolvido
+16,101,Yanara,2,O Pequeno Príncipe,2026-12-03,Ativo
+17,106,Luara,8,os sete maridos de evelyn hugo,2026-12-03,Devolvido
+18,106,Luara,8,os sete maridos de evelyn hugo,2026-12-03,Ativo
+19,106,Luara,8,os sete maridos de evelyn hugo,2026-12-03,Ativo

@@ -10,6 +10,7 @@ st.set_page_config(page_title="Biblioteca Escolar PSVS", layout="wide", initial_
 ARQUIVO_LIVROS = "livros.csv"
 ARQUIVO_ALUNOS = "alunos.csv"
 ARQUIVO_EMPRESTIMOS = "emprestimos.csv"
+ARQUIVO_RECOMENDACOES = "recomendacoes.csv"
 
 def carregar_dados(caminho, colunas_padrao):
     if os.path.exists(caminho):
@@ -39,6 +40,11 @@ if "alunos" not in st.session_state:
 if "emprestimos" not in st.session_state:
     st.session_state.emprestimos = carregar_dados(ARQUIVO_EMPRESTIMOS, [])
 
+if "recomendacoes" not in st.session_state:
+    st.session_state.recomendacoes = carregar_dados(ARQUIVO_RECOMENDACOES, [
+        {"tema": "Ficcao Cientifica", "livro": "Duna"}
+    ])
+
 # Estado de Autenticação
 if "autenticado" not in st.session_state:
     st.session_state.autenticado = False
@@ -66,6 +72,12 @@ def cadastrar_livro(titulo, autor, genero, estoque):
     st.session_state.livros = pd.concat([df_livros, novo_df], ignore_index=True)
     salvar_dados(st.session_state.livros, ARQUIVO_LIVROS)
     return True, f"Livro '{titulo}' cadastrado com sucesso!"
+
+def excluir_livro(livro_titulo):
+    df_livros = st.session_state.livros
+    st.session_state.livros = df_livros[df_livros["titulo"] != livro_titulo].reset_index(drop=True)
+    salvar_dados(st.session_state.livros, ARQUIVO_LIVROS)
+    return True, f"Livro '{livro_titulo}' excluído do acervo com sucesso!"
 
 def cadastrar_aluno(nome):
     nome = nome.strip()
@@ -155,6 +167,18 @@ def quitar_multa_aluno(aluno_nome):
     salvar_dados(st.session_state.alunos, ARQUIVO_ALUNOS)
     return True, valor_quitado
 
+def adicionar_recomendacao(tema, livro):
+    tema = tema.strip()
+    livro = livro.strip()
+    if not tema or not livro:
+        return False, "Preencha o tema e o livro sugerido."
+    
+    df_rec = st.session_state.recomendacoes
+    novo_df = pd.DataFrame([{"tema": tema, "livro": livro}])
+    st.session_state.recomendacoes = pd.concat([df_rec, novo_df], ignore_index=True)
+    salvar_dados(st.session_state.recomendacoes, ARQUIVO_RECOMENDACOES)
+    return True, "Recomendação enviada com sucesso!"
+
 
 # --- TELA DE LOGIN ---
 if not st.session_state.autenticado:
@@ -200,10 +224,39 @@ if st.session_state.perfil == "Administrador":
         "Painel de Resumo (Relatório)"
     ])
 else:
-    # Aluno tem acesso exclusivo somente ao Catálogo de Livros
     menu = st.sidebar.radio("Navegação", [
         "Catálogo de Livros"
     ])
+
+# --- QUADRO LATERAL: MAIS EMPRESTADOS E RECOMENDAÇÕES ---
+st.sidebar.markdown("---")
+st.sidebar.subheader("Mais Procurados:")
+if not st.session_state.emprestimos.empty:
+    top_livros = st.session_state.emprestimos["livro_titulo"].value_counts().head(3).reset_index()
+    top_livros.columns = ["Livro", "Total"]
+    st.sidebar.dataframe(top_livros, use_container_width=True, hide_index=True)
+else:
+    st.sidebar.info("Nenhum empréstimo registrado ainda.")
+
+st.sidebar.markdown("---")
+st.sidebar.subheader("Recomendações dos Alunos")
+
+with st.sidebar.expander("Enviar Sugestão"):
+    with st.form("form_sugestao_sidebar"):
+        sug_tema = st.text_input("Tema / Gênero")
+        sug_livro = st.text_input("Título do Livro")
+        btn_enviar_rec = st.form_submit_button("Enviar")
+        if btn_enviar_rec:
+            sucesso_r, msg_r = adicionar_recomendacao(sug_tema, sug_livro)
+            if sucesso_r:
+                st.success(msg_r)
+                st.rerun()
+            else:
+                st.error(msg_r)
+
+if not st.session_state.recomendacoes.empty:
+    st.sidebar.markdown("Sugestões Cadastradas:")
+    st.sidebar.dataframe(st.session_state.recomendacoes, use_container_width=True, hide_index=True)
 
 st.sidebar.markdown("---")
 if st.sidebar.button("Sair / Logout"):
@@ -213,29 +266,64 @@ if st.sidebar.button("Sair / Logout"):
 
 
 # ==========================================
+# FUNÇÃO AUXILIAR: RETÂNGULO DE MOTIVAÇÃO DIÁRIA
+# ==========================================
+def exibir_citacao_diaria():
+    st.markdown(
+        """
+        <div style="background-color: #FCE4EC; padding: 15px; border-radius: 8px; border-left: 5px solid #23395B; margin-bottom: 20px;">
+            <p style="color: #23395B; margin: 0; font-size: 15px; font-weight: 500;">
+                <b>Incentivo do dia:</b> "Um leitor vive mil vidas antes de morrer. O homem que nunca lê vive apenas uma." - George R.R. Martin
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# ==========================================
 # TELA 1: CATÁLOGO DE LIVROS
 # ==========================================
 if menu == "Catálogo de Livros":
     st.title("Catálogo e Consulta de Livros")
     st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Gerenciamento e busca de exemplares do acervo</h4>", unsafe_allow_html=True)
     
-    # Apenas o Admin pode cadastrar novos livros
+    exibir_citacao_diaria()
+    
     if st.session_state.perfil == "Administrador":
-        with st.expander("Cadastrar Novo Livro", expanded=False):
-            with st.form("form_livro"):
-                f_titulo = st.text_input("Título da Obra")
-                f_autor = st.text_input("Autor")
-                f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
-                f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
-                
-                btn_cad = st.form_submit_button("Salvar Livro")
-                if btn_cad:
-                    sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
-                    if sucesso:
-                        st.success(msg)
-                        st.rerun()
+        with st.expander("Gerenciar Acervo (Cadastrar / Excluir)", expanded=False):
+            tab_cad, tab_exc = st.tabs(["Cadastrar Novo Livro", "Excluir Livro"])
+            
+            with tab_cad:
+                with st.form("form_livro"):
+                    f_titulo = st.text_input("Título da Obra")
+                    f_autor = st.text_input("Autor")
+                    f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
+                    f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
+                    
+                    btn_cad = st.form_submit_button("Salvar Livro")
+                    if btn_cad:
+                        sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
+                        if sucesso:
+                            st.success(msg)
+                            st.rerun()
+                        else:
+                            st.error(msg)
+                            
+            with tab_exc:
+                with st.form("form_excluir_livro"):
+                    if not st.session_state.livros.empty:
+                        livros_cadastrados = st.session_state.livros["titulo"].tolist()
+                        livro_para_excluir = st.selectbox("Selecione o livro para excluir", livros_cadastrados)
+                        btn_exc = st.form_submit_button("Confirmar Exclusão")
+                        
+                        if btn_exc:
+                            excluir_livro(livro_para_excluir)
+                            st.success(f"Livro '{livro_para_excluir}' excluído com sucesso!")
+                            st.rerun()
                     else:
-                        st.error(msg)
+                        st.info("Não há livros cadastrados no acervo para excluir.")
+                        
         st.markdown("---")
                     
     st.subheader("Consultar / Filtrar Acervo")
@@ -257,6 +345,8 @@ if menu == "Catálogo de Livros":
 elif menu == "Gestão de Alunos":
     st.title("Gestão e Base de Alunos")
     st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Cadastro e acompanhamento dos estudantes matriculados</h4>", unsafe_allow_html=True)
+    
+    exibir_citacao_diaria()
     
     with st.expander("Cadastrar Novo Aluno", expanded=True):
         with st.form("form_aluno"):
@@ -287,6 +377,8 @@ elif menu == "Gestão de Alunos":
 elif menu == "Empréstimos e Devoluções":
     st.title("Controle Operacional de Empréstimos")
     st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Controle de saídas, devoluções, multas e quitações</h4>", unsafe_allow_html=True)
+    
+    exibir_citacao_diaria()
     
     col_e1, col_e2 = st.columns(2)
     
@@ -367,6 +459,8 @@ elif menu == "Empréstimos e Devoluções":
 elif menu == "Painel de Resumo (Relatório)":
     st.title("Painel de Controle e Indicadores")
     st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Indicadores operacionais e métricas consolidadas</h4>", unsafe_allow_html=True)
+    
+    exibir_citacao_diaria()
     
     col1, col2, col3, col4 = st.columns(4)
     
