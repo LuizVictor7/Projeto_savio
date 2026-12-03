@@ -1,0 +1,15 @@
+[theme]
+# Cor principal (botões, seleções e destaques)
+primaryColor = "#713F50"
+
+# Cor de fundo principal da página
+backgroundColor = "#F5E9EB"
+
+# Cor de fundo secundária (barra lateral, caixas, inputs)
+secondaryBackgroundColor = "#ffff"
+
+# Cor do texto principal
+textColor = "#713F50"
+
+# Tipo de fonte padrão
+font = "sans serif"

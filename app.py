@@ -27,16 +27,23 @@ if "livros" not in st.session_state:
     st.session_state.livros = carregar_dados(ARQUIVO_LIVROS, [
         {"id": 1, "titulo": "Dom Casmurro", "autor": "Machado de Assis", "genero": "Romance", "estoque": 3},
         {"id": 2, "titulo": "O Pequeno Príncipe", "autor": "Antoine de Saint-Exupéry", "genero": "Infantil", "estoque": 1},
-        {"id": 3, "titulo": "A Hipótese do Amor", "autor": "Ali Hazelwood", "genero": "Romance", "estoque": 1}
+        {"id": 3, "titulo": "1984", "autor": "George Orwell", "genero": "Ficção Científica", "estoque": 2}
     ])
 
 if "alunos" not in st.session_state:
     st.session_state.alunos = carregar_dados(ARQUIVO_ALUNOS, [
-        {"id": 101, "nome": "Yanara", "livros_com_aluno": 0, "multa_pendente": 0.0},
+        {"id": 101, "nome": "Ana Souza", "livros_com_aluno": 0, "multa_pendente": 0.0},
+        {"id": 102, "nome": "Carlos Silva", "livros_com_aluno": 0, "multa_pendente": 5.0}
     ])
 
 if "emprestimos" not in st.session_state:
     st.session_state.emprestimos = carregar_dados(ARQUIVO_EMPRESTIMOS, [])
+
+# Estado de Autenticação
+if "autenticado" not in st.session_state:
+    st.session_state.autenticado = False
+if "perfil" not in st.session_state:
+    st.session_state.perfil = None
 
 
 # --- ROTINAS LÓGICAS (FUNÇÕES DE NEGÓCIO) ---
@@ -46,7 +53,6 @@ def cadastrar_livro(titulo, autor, genero, estoque):
     
     if not titulo or not autor:
         return False, "Título e autor não podem estar vazios."
-    
     if estoque < 0:
         return False, "O estoque não pode ser negativo."
     
@@ -139,40 +145,99 @@ def registrar_devolucao(id_emp, dias_atraso):
     
     return True, multa_gerada
 
+def quitar_multa_aluno(aluno_nome):
+    df_alunos = st.session_state.alunos
+    idx_aluno = df_alunos[df_alunos["nome"] == aluno_nome].index[0]
+    
+    valor_quitado = df_alunos.loc[idx_aluno, "multa_pendente"]
+    st.session_state.alunos.loc[idx_aluno, "multa_pendente"] = 0.0
+    
+    salvar_dados(st.session_state.alunos, ARQUIVO_ALUNOS)
+    return True, valor_quitado
 
-# --- NAVEGAÇÃO POR BARRA LATERAL (st.sidebar) ---
-st.sidebar.title("🏫Biblioteca PSVS")
+
+# --- TELA DE LOGIN ---
+if not st.session_state.autenticado:
+    st.title("Acesso ao Sistema - Biblioteca PSVS")
+    st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Selecione o perfil e insira a senha</h4>", unsafe_allow_html=True)
+    
+    with st.form("form_login"):
+        tipo_usuario = st.selectbox("Perfil de Acesso", ["Aluno", "Administrador"])
+        senha = st.text_input("Senha", type="password")
+        btn_entrar = st.form_submit_button("Entrar")
+        
+        if btn_entrar:
+            if tipo_usuario == "Administrador":
+                if senha == "admpsvs":
+                    st.session_state.autenticado = True
+                    st.session_state.perfil = "Administrador"
+                    st.success("Login de Administrador realizado com sucesso!")
+                    st.rerun()
+                else:
+                    st.error("Senha de Administrador incorreta.")
+            elif tipo_usuario == "Aluno":
+                if senha == "alunopsvs":
+                    st.session_state.autenticado = True
+                    st.session_state.perfil = "Aluno"
+                    st.success("Login de Aluno realizado com sucesso!")
+                    st.rerun()
+                else:
+                    st.error("Senha de Aluno incorreta.")
+    st.stop()
+
+
+# --- NAVEGAÇÃO APÓS AUTENTICAÇÃO ---
+st.sidebar.title("Biblioteca PSVS")
+st.sidebar.write(f"Logado como: **{st.session_state.perfil}**")
 st.sidebar.markdown("---")
-menu = st.sidebar.radio("Navegação", [
-    "Catálogo de Livros", 
-    "Gestão de Alunos", 
-    "Empréstimos e Devoluções",
-    "Painel de Resumo (Relatório)"
-])
+
+# Restrição de Menu com base no Perfil
+if st.session_state.perfil == "Administrador":
+    menu = st.sidebar.radio("Navegação", [
+        "Catálogo de Livros", 
+        "Gestão de Alunos", 
+        "Empréstimos e Devoluções",
+        "Painel de Resumo (Relatório)"
+    ])
+else:
+    # Aluno tem acesso exclusivo somente ao Catálogo de Livros
+    menu = st.sidebar.radio("Navegação", [
+        "Catálogo de Livros"
+    ])
+
+st.sidebar.markdown("---")
+if st.sidebar.button("Sair / Logout"):
+    st.session_state.autenticado = False
+    st.session_state.perfil = None
+    st.rerun()
+
 
 # ==========================================
 # TELA 1: CATÁLOGO DE LIVROS
 # ==========================================
 if menu == "Catálogo de Livros":
     st.title("Catálogo e Consulta de Livros")
+    st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Gerenciamento e busca de exemplares do acervo</h4>", unsafe_allow_html=True)
     
-    with st.expander("Cadastrar Novo Livro", expanded=True):
-        with st.form("form_livro"):
-            f_titulo = st.text_input("Título da Obra")
-            f_autor = st.text_input("Autor")
-            f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
-            f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
-            
-            btn_cad = st.form_submit_button("Salvar Livro")
-            if btn_cad:
-                sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
-                if sucesso:
-                    st.success(msg)
-                    st.rerun()
-                else:
-                    st.error(msg)
+    # Apenas o Admin pode cadastrar novos livros
+    if st.session_state.perfil == "Administrador":
+        with st.expander("Cadastrar Novo Livro", expanded=False):
+            with st.form("form_livro"):
+                f_titulo = st.text_input("Título da Obra")
+                f_autor = st.text_input("Autor")
+                f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
+                f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
+                
+                btn_cad = st.form_submit_button("Salvar Livro")
+                if btn_cad:
+                    sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
+                    if sucesso:
+                        st.success(msg)
+                        st.rerun()
+                    else:
+                        st.error(msg)
+        st.markdown("---")
                     
-    st.markdown("---")
     st.subheader("Consultar / Filtrar Acervo")
     pesquisa_livro = st.text_input("Pesquisar por título ou autor:")
     
@@ -187,10 +252,11 @@ if menu == "Catálogo de Livros":
 
 
 # ==========================================
-# TELA 2: GESTÃO DE ALUNOS
+# TELA 2: GESTÃO DE ALUNOS (Apenas Admin)
 # ==========================================
 elif menu == "Gestão de Alunos":
     st.title("Gestão e Base de Alunos")
+    st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Cadastro e acompanhamento dos estudantes matriculados</h4>", unsafe_allow_html=True)
     
     with st.expander("Cadastrar Novo Aluno", expanded=True):
         with st.form("form_aluno"):
@@ -216,10 +282,11 @@ elif menu == "Gestão de Alunos":
 
 
 # ==========================================
-# TELA 3: EMPRÉSTIMOS E DEVOLUÇÕES
+# TELA 3: EMPRÉSTIMOS E DEVOLUÇÕES (Apenas Admin)
 # ==========================================
 elif menu == "Empréstimos e Devoluções":
     st.title("Controle Operacional de Empréstimos")
+    st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Controle de saídas, devoluções, multas e quitações</h4>", unsafe_allow_html=True)
     
     col_e1, col_e2 = st.columns(2)
     
@@ -266,6 +333,25 @@ elif menu == "Empréstimos e Devoluções":
                     st.rerun()
         else:
             st.info("Não há empréstimos ativos para devolução no momento.")
+
+    st.markdown("---")
+    
+    st.subheader("Quitação de Multas Pendentes")
+    alunos_com_multa = st.session_state.alunos[st.session_state.alunos["multa_pendente"] > 0] if not st.session_state.alunos.empty else pd.DataFrame()
+    
+    if not alunos_com_multa.empty:
+        with st.form("form_quitar_multa"):
+            aluno_multado = st.selectbox("Selecione o Aluno com Multa", alunos_com_multa["nome"].tolist())
+            valor_atual = alunos_com_multa[alunos_com_multa["nome"] == aluno_multado]["multa_pendente"].values[0]
+            st.info(f"O aluno selecionado possui uma multa pendente de: **R$ {valor_atual:.2f}**")
+            
+            btn_quitar = st.form_submit_button("Confirmar Pagamento da Multa")
+            if btn_quitar:
+                quitar_multa_aluno(aluno_multado)
+                st.success(f"Multa de {aluno_multado} quitada com sucesso! O aluno foi desbloqueado para novos empréstimos.")
+                st.rerun()
+    else:
+        st.success("Nenhum aluno possui multa pendente no momento.")
             
     st.markdown("---")
     st.subheader("Histórico de Empréstimos Ativos e Encerrados")
@@ -276,11 +362,11 @@ elif menu == "Empréstimos e Devoluções":
 
 
 # ==========================================
-# TELA 4: PAINEL DE RESUMO (RELATÓRIO)
+# TELA 4: PAINEL DE RESUMO / RELATÓRIO (Apenas Admin)
 # ==========================================
 elif menu == "Painel de Resumo (Relatório)":
     st.title("Painel de Controle e Indicadores")
-    st.markdown("Visão consolidada das operações e métricas da biblioteca.")
+    st.markdown("<h4 style='color: #713F50; margin-top: -15px;'>Indicadores operacionais e métricas consolidadas</h4>", unsafe_allow_html=True)
     
     col1, col2, col3, col4 = st.columns(4)
     
