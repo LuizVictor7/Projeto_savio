@@ -1,3 +1,6 @@
+from datetime import timedelta
+from datetime import date
+
 import streamlit as st
 import pandas as pd
 from componentes_ui import exibir_citacao_diaria, exibir_subtitulo
@@ -7,42 +10,26 @@ from servicos import (
 )
 
 def tela_catalogo():
-    st.title("Catálogação e Consulta de Livros")
+    st.title("Catálogo e Consulta de Livros")
     exibir_subtitulo("Gerenciamento e busca de exemplares do acervo")
+    exibir_citacao_diaria()
     
     if st.session_state.perfil == "Administrador":
-        with st.expander("Gerenciar Acervo (Cadastrar / Excluir)", expanded=False):
-            tab_cad, tab_exc = st.tabs(["Cadastrar Novo Livro", "Excluir Livro"])
-            
-            with tab_cad:
-                with st.form("form_livro"):
-                    f_titulo = st.text_input("Título da Obra")
-                    f_autor = st.text_input("Autor")
-                    f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
-                    f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
-                    
-                    btn_cad = st.form_submit_button("Salvar Livro")
-                    if btn_cad:
-                        sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
-                        if sucesso:
-                            st.success(msg)
-                            st.rerun()
-                        else:
-                            st.error(msg)
-                            
-            with tab_exc:
-                with st.form("form_excluir_livro"):
-                    if not st.session_state.livros.empty:
-                        livros_cadastrados = st.session_state.livros["titulo"].tolist()
-                        livro_para_excluir = st.selectbox("Selecione o livro para excluir", livros_cadastrados)
-                        btn_exc = st.form_submit_button("Confirmar Exclusão")
-                        
-                        if btn_exc:
-                            excluir_livro(livro_para_excluir)
-                            st.success(f"Livro '{livro_para_excluir}' excluído com sucesso!")
-                            st.rerun()
+        with st.expander("Cadastrar Novo Livro", expanded=False):
+            with st.form("form_livro"):
+                f_titulo = st.text_input("Título da Obra")
+                f_autor = st.text_input("Autor")
+                f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
+                f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
+                
+                btn_cad = st.form_submit_button("Salvar Livro")
+                if btn_cad:
+                    sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
+                    if sucesso:
+                        st.success(msg)
+                        st.rerun()
                     else:
-                        st.info("Não há livros cadastrados no acervo para excluir.")
+                        st.error(msg)
                         
         st.markdown("---")
                     
@@ -56,7 +43,29 @@ def tela_catalogo():
             df_exibir["autor"].str.contains(pesquisa_livro, case=False, na=False)
         ]
         
-    st.dataframe(df_exibir, use_container_width=True)
+    # Se for Administrador, exibimos a tabela interativa com botões de exclusão ao lado de cada livro
+    if st.session_state.perfil == "Administrador" and not df_exibir.empty:
+        st.write("Gerencie os exemplares diretamente na lista abaixo:")
+        
+        # Iteramos sobre cada livro para criar uma linha limpa com as informações e um botão de excluir
+        for index, row in df_exibir.iterrows():
+            col_info1, col_info2, col_info3, col_info4 = st.columns([3, 2, 1, 1])
+            with col_info1:
+                st.write(f"**{row['titulo']}**")
+            with col_info2:
+                st.write(f"Autor: {row['autor']}")
+            with col_info3:
+                st.write(f"Estoque: {row['estoque']}")
+            with col_info4:
+                # Botão de exclusão individual para cada livro
+                if st.button("Excluir", key=f"exc_{row['id']}={index}"):
+                    excluir_livro(row['titulo'])
+                    st.success(f"Livro '{row['titulo']}' excluído com sucesso!")
+                    st.rerun()
+            st.markdown("<hr style='margin: 5px 0;'>", unsafe_allow_html=True)
+    else:
+        # Se for Aluno (ou se a busca não retornar nada), exibe apenas a tabela padrão somente leitura
+        st.dataframe(df_exibir, use_container_width=True)
 
 def tela_alunos():
     st.title("Gestão e Base de Alunos")
@@ -87,6 +96,7 @@ def tela_alunos():
 def tela_emprestimos():
     st.title("Controle Operacional de Empréstimos")
     exibir_subtitulo("Controle de saídas, devoluções, multas e quitações")
+    exibir_citacao_diaria()
     
     col_e1, col_e2 = st.columns(2)
     
@@ -99,12 +109,16 @@ def tela_emprestimos():
             sel_aluno = st.selectbox("Aluno", alunos_disponiveis)
             sel_livro = st.selectbox("Livro Disponível", livros_disponiveis)
             
+            # Caixa de seleção da data estimada de devolução (padrão de 14 dias)
+            data_padrao = date.today() + timedelta(days=14)
+            sel_data_estimada = st.date_input("Data Estimada de Devolução", value=data_padrao)
+            
             btn_realizar = st.form_submit_button("Efetivar Empréstimo")
             if btn_realizar:
                 if not alunos_disponiveis or not livros_disponiveis:
                     st.error("Certifique-se de que há alunos e livros com estoque cadastrados.")
                 else:
-                    sucesso, msg = realizar_emprestimo(sel_aluno, sel_livro)
+                    sucesso, msg = realizar_emprestimo(sel_aluno, sel_livro, sel_data_estimada)
                     if sucesso:
                         st.success(msg)
                         st.rerun()
@@ -116,7 +130,7 @@ def tela_emprestimos():
         ativos = st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"] if not st.session_state.emprestimos.empty else pd.DataFrame()
         
         if not ativos.empty:
-            opcoes_emp = ativos.apply(lambda x: f"ID: {x['id_emp']} | {x['aluno_nome']} - {x['livro_titulo']}", axis=1).tolist()
+            opcoes_emp = ativos.apply(lambda x: f"ID: {x['id_emp']} | {x['aluno_nome']} - {x['livro_titulo']} (Devolução: {x['data_devolucao_estimada']})", axis=1).tolist()
             emp_escolhido = st.selectbox("Selecione o Empréstimo Ativo", opcoes_emp)
             
             with st.form("form_dev"):
@@ -158,7 +172,7 @@ def tela_emprestimos():
         st.dataframe(st.session_state.emprestimos, use_container_width=True)
     else:
         st.info("Nenhum histórico registrado.")
-
+        
 def tela_relatorio():
     st.title("Painel de Relatório")
     
@@ -179,7 +193,7 @@ def tela_relatorio():
     with col3:
         st.metric("Pendências Ativas", total_ativos)
     with col4:
-        st.metric("Receita Acumulada", f"R$ {receita_total:.2f}")
+        st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
 
     st.markdown("---")
     st.subheader("Livros com Maior Volume de Empréstimos")

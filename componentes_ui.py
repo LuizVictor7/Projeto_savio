@@ -6,9 +6,9 @@ def exibir_subtitulo(texto):
 def exibir_citacao_diaria():
     st.markdown(
         """
-        <div style="background-color: #FCE4EC; padding: 15px; border-radius: 8px; border-left: 5px solid #23395B; margin-bottom: 20px;">
-            <p style="color: #23395B; margin: 0; font-size: 15px; font-style: italic; font-weight: 500;">
-                <b>Incentivo do dia:</b> "Um leitor vive mil vidas antes de morrer. O homem que nunca lê vive apenas uma." - George R.R. Martin
+        <div style="background-color: #fcd9d9; padding: 15px; border-radius: 8px; border-left: 5px solid #c46060; margin-bottom: 20px;">
+            <p style="color: #8f1010; margin: 0; font-size: 15px; font-style: italic; font-weight: 500;">
+                "Um leitor vive mil vidas antes de morrer. O homem que nunca lê vive apenas uma." - George R.R. Martin
             </p>
         </div>
         """,
@@ -16,14 +16,14 @@ def exibir_citacao_diaria():
     )
 
 def renderizar_sidebar():
+    st.sidebar.image("logo_biblioteca.png", width=160)
     st.sidebar.title("Biblioteca PSVS")
     st.sidebar.write(f"Logado como: **{st.session_state.perfil}**")
     if st.sidebar.button("Sair"):
         st.session_state.autenticado = False
         st.session_state.perfil = None
         st.rerun()
-    st.sidebar.markdown("---")
-
+    st.sidebar.markdown("---")  
     st.sidebar.subheader("Navegação")
     
     # Restrição de Menu com base no Perfil garantindo que 'menu' sempre exista

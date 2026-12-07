@@ -48,7 +48,7 @@ def cadastrar_aluno(nome):
     salvar_dados(st.session_state.alunos, ARQUIVO_ALUNOS)
     return True, f"Aluno '{nome}' cadastrado com sucesso!"
 
-def realizar_emprestimo(aluno_nome, livro_titulo):
+def realizar_emprestimo(aluno_nome, livro_titulo, data_estimada):
     df_alunos = st.session_state.alunos
     df_livros = st.session_state.livros
     
@@ -60,10 +60,13 @@ def realizar_emprestimo(aluno_nome, livro_titulo):
     
     if livro["estoque"] <= 0:
         return False, "Empréstimo bloqueado: Estoque deste exemplar zerado."
+    
     if aluno["livros_com_aluno"] >= 3:
         return False, f"Empréstimo bloqueado: O estudante {aluno['nome']} atingiu o limite de 3 livros."
+        
     if aluno["multa_pendente"] > 0:
-        return False, f"Empréstimo bloqueado: O aluno possui uma multa no valor de R$ {aluno['multa_pendente']:.2f}. O aluno deve pagar sua multa para poder realizar um empréstimo."        
+        return False, f"Empréstimo bloqueado: O aluno possui uma multa no valor de R$ {aluno['multa_pendente']:.2f}. O aluno deve pagar sua multa para poder realizar um empréstimo."
+        
     st.session_state.livros.loc[idx_livro, "estoque"] -= 1
     st.session_state.alunos.loc[idx_aluno, "livros_com_aluno"] += 1
     
@@ -75,6 +78,7 @@ def realizar_emprestimo(aluno_nome, livro_titulo):
         "livro_id": livro["id"],
         "livro_titulo": livro["titulo"],
         "data_emprestimo": str(date.today()),
+        "data_devolucao_estimada": str(data_estimada),
         "status": "Ativo"
     }])
     
