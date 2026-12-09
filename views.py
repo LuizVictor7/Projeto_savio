@@ -13,15 +13,18 @@ def tela_catalogo():
     st.title("Catálogo e Consulta de Livros")
     exibir_subtitulo("Gerenciamento e busca de exemplares do acervo")
     exibir_citacao_diaria()
-    
+
     if st.session_state.perfil == "Administrador":
         with st.expander("Cadastrar Novo Livro", expanded=False):
             with st.form("form_livro"):
                 f_titulo = st.text_input("Título da Obra")
                 f_autor = st.text_input("Autor")
-                f_genero = st.selectbox("Gênero", ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"])
+                f_genero = st.selectbox(
+                    "Gênero",
+                    ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"],
+                )
                 f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
-                
+
                 btn_cad = st.form_submit_button("Salvar Livro")
                 if btn_cad:
                     sucesso, msg = cadastrar_livro(f_titulo, f_autor, f_genero, f_estoque)
@@ -30,46 +33,41 @@ def tela_catalogo():
                         st.rerun()
                     else:
                         st.error(msg)
-                        
+
         st.markdown("---")
-                    
+
     st.subheader("Consultar / Filtrar Acervo")
     pesquisa_livro = st.text_input("Pesquisar por título ou autor:")
-    
+
     df_exibir = st.session_state.livros
-    if pesquisa_livro:
+    if pesquisa_livro and not df_exibir.empty:
         df_exibir = df_exibir[
-            df_exibir["titulo"].str.contains(pesquisa_livro, case=False, na=False) | 
-            df_exibir["autor"].str.contains(pesquisa_livro, case=False, na=False)
+            df_exibir["titulo"].str.contains(pesquisa_livro, case=False, na=False)
+            | df_exibir["autor"].str.contains(pesquisa_livro, case=False, na=False)
         ]
-        
-    # Se for Administrador, exibimos a tabela interativa com botões de exclusão ao lado de cada livro
-    if st.session_state.perfil == "Administrador" and not df_exibir.empty:
-        st.write("Gerencie os exemplares diretamente na lista abaixo:")
-        
-        # Iteramos sobre cada livro para criar uma linha limpa com as informações e um botão de excluir
-        for index, row in df_exibir.iterrows():
-            col_info1, col_info2, col_info3, col_info4 = st.columns([3, 2, 1, 1])
-            with col_info1:
-                st.write(f"**{row['titulo']}**")
-            with col_info2:
-                st.write(f"Autor: {row['autor']}")
-            with col_info3:
-                st.write(f"Estoque: {row['estoque']}")
-            with col_info4:
-                # Botão de exclusão individual para cada livro
-                if st.button("Excluir", key=f"exc_{row['id']}={index}"):
-                    excluir_livro(row['titulo'])
-                    st.success(f"Livro '{row['titulo']}' excluído com sucesso!")
-                    st.rerun()
-            st.markdown("<hr style='margin: 5px 0;'>", unsafe_allow_html=True)
+
+    # Tabela padrão igual às outras telas
+    if not df_exibir.empty:
+        st.dataframe(df_exibir, use_container_width=True, hide_index=True)
     else:
-        # Se for Aluno (ou se a busca não retornar nada), exibe apenas a tabela padrão somente leitura
-        st.dataframe(df_exibir, use_container_width=True)
+        st.info("Nenhum livro encontrado com o filtro atual.")
+
+    # Exclusão para Administrador sem alterar o formato da tabela
+    if st.session_state.perfil == "Administrador" and not df_exibir.empty:
+        st.markdown("---")
+        st.subheader("Excluir Livro do Acervo")
+        titulos_disponiveis = df_exibir["titulo"].tolist()
+        livro_para_excluir = st.selectbox("Selecione o livro para excluir", titulos_disponiveis)
+
+        if st.button("Excluir Livro Selecionado"):
+            excluir_livro(livro_para_excluir)
+            st.success(f"Livro '{livro_para_excluir}' excluído com sucesso!")
+            st.rerun()
 
 def tela_alunos():
     st.title("Gestão e Base de Alunos")
     exibir_subtitulo("Cadastro e acompanhamento dos estudantes matriculados")
+    exibir_citacao_diaria()
     
     with st.expander("Cadastrar Novo Aluno", expanded=True):
         with st.form("form_aluno"):

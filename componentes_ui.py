@@ -11,7 +11,7 @@ def exibir_citacao_diaria():
                 "Um leitor vive mil vidas antes de morrer. O homem que nunca lê vive apenas uma." - George R.R. Martin
             </p>
         </div>
-        """,
+        """,    
         unsafe_allow_html=True
     )
 
