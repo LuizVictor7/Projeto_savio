@@ -198,8 +198,6 @@ def tela_relatorio():
         st.metric("Alunos Cadastrados", total_alunos)
     with col3:
         st.metric("Pendências Ativas", total_ativos)
-    with col4:
-        st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
 
     # Coluna ao lado/abaixo para exibir a receita acumulada com todas as multas
     col_r1, col_r2 = st.columns(2)
