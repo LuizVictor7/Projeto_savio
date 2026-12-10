@@ -93,24 +93,28 @@ def realizar_emprestimo(aluno_nome, livro_titulo, data_estimada):
 def registrar_devolucao(id_emp, dias_atraso):
     df_emp = st.session_state.emprestimos
     emp = df_emp[df_emp["id_emp"] == id_emp].iloc[0]
-    
+
     idx_emp = df_emp[df_emp["id_emp"] == id_emp].index[0]
     idx_livro = st.session_state.livros[st.session_state.livros["id"] == emp["livro_id"]].index[0]
     idx_aluno = st.session_state.alunos[st.session_state.alunos["id"] == emp["aluno_id"]].index[0]
-    
+
+    multa_gerada = float(dias_atraso * 2.50) if dias_atraso > 0 else 0.0
+
+    if "multa_gerada" not in st.session_state.emprestimos.columns:
+        st.session_state.emprestimos["multa_gerada"] = 0.0
+
     st.session_state.emprestimos.loc[idx_emp, "status"] = "Devolvido"
+    st.session_state.emprestimos.loc[idx_emp, "multa_gerada"] = multa_gerada
     st.session_state.livros.loc[idx_livro, "estoque"] += 1
     st.session_state.alunos.loc[idx_aluno, "livros_com_aluno"] -= 1
-    
-    multa_gerada = 0.0
-    if dias_atraso > 0:
-        multa_gerada = dias_atraso * 2.50
+
+    if multa_gerada > 0:
         st.session_state.alunos.loc[idx_aluno, "multa_pendente"] += multa_gerada
-        
+
     salvar_dados(st.session_state.livros, ARQUIVO_LIVROS)
     salvar_dados(st.session_state.alunos, ARQUIVO_ALUNOS)
     salvar_dados(st.session_state.emprestimos, ARQUIVO_EMPRESTIMOS)
-    
+
     return True, multa_gerada
 
 def quitar_multa_aluno(aluno_nome):

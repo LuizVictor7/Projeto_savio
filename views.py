@@ -111,7 +111,7 @@ def tela_emprestimos():
             data_padrao = date.today() + timedelta(days=14)
             sel_data_estimada = st.date_input("Data Estimada de Devolução", value=data_padrao)
             
-            btn_realizar = st.form_submit_button("Efetuar Empréstimo")
+            btn_realizar = st.form_submit_button("Efetivar Empréstimo")
             if btn_realizar:
                 if not alunos_disponiveis or not livros_disponiveis:
                     st.error("Certifique-se de que há alunos e livros com estoque cadastrados.")
@@ -182,16 +182,31 @@ def tela_relatorio():
     ativos_df = st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"] if not st.session_state.emprestimos.empty else pd.DataFrame()
     total_ativos = len(ativos_df)
     
-    receita_total = st.session_state.alunos["multa_pendente"].sum() if not st.session_state.alunos.empty else 0.0
+    receita_total = float(st.session_state.alunos["multa_pendente"].sum()) if not st.session_state.alunos.empty and "multa_pendente" in st.session_state.alunos.columns else 0.0
+
+    # Cálculo da receita acumulada (multas já registradas no histórico + saldo pendente)
+    multas_registradas_emp = (
+        float(st.session_state.emprestimos["multa_gerada"].fillna(0).sum())
+        if not st.session_state.emprestimos.empty and "multa_gerada" in st.session_state.emprestimos.columns
+        else 0.0
+    )
+    receita_acumulada = max(multas_registradas_emp, receita_total)
     
     with col1:
         st.metric("Total de Exemplares", total_livros)
     with col2:
         st.metric("Alunos Cadastrados", total_alunos)
     with col3:
-        st.metric("Empréstimos Ativos", total_ativos)
+        st.metric("Pendências Ativas", total_ativos)
     with col4:
         st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
+
+    # Coluna ao lado/abaixo para exibir a receita acumulada com todas as multas
+    col_r1, col_r2 = st.columns(2)
+    with col_r1:
+        st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
+    with col_r2:
+        st.metric("Receita Acumulada com Multas", f"R$ {receita_acumulada:.2f}")
 
     st.markdown("---")
     st.subheader("Livros com Maior Volume de Empréstimos")
