@@ -111,7 +111,7 @@ def tela_emprestimos():
             data_padrao = date.today() + timedelta(days=14)
             sel_data_estimada = st.date_input("Data Estimada de Devolução", value=data_padrao)
             
-            btn_realizar = st.form_submit_button("Efetivar Empréstimo")
+            btn_realizar = st.form_submit_button("Efetuar Empréstimo")
             if btn_realizar:
                 if not alunos_disponiveis or not livros_disponiveis:
                     st.error("Certifique-se de que há alunos e livros com estoque cadastrados.")
@@ -189,7 +189,7 @@ def tela_relatorio():
     with col2:
         st.metric("Alunos Cadastrados", total_alunos)
     with col3:
-        st.metric("Pendências Ativas", total_ativos)
+        st.metric("Empréstimos Ativos", total_ativos)
     with col4:
         st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
 
