@@ -51,43 +51,67 @@ def cadastrar_aluno(nome):
 def realizar_emprestimo(aluno_nome, livro_titulo, data_estimada):
     df_alunos = st.session_state.alunos
     df_livros = st.session_state.livros
-    
-    idx_aluno = df_alunos[df_alunos["nome"] == aluno_nome].index[0]
-    idx_livro = df_livros[df_livros["titulo"] == livro_titulo].index[0]
-    
-    aluno = df_alunos.loc[idx_aluno]
-    livro = df_livros.loc[idx_livro]
-    
-    if livro["estoque"] <= 0:
+
+    filtro_aluno = df_alunos[df_alunos["nome"] == aluno_nome]
+    filtro_livro = df_livros[df_livros["titulo"] == livro_titulo]
+
+    if filtro_aluno.empty:
+        return False, "Aluno não encontrado."
+    if filtro_livro.empty:
+        return False, "Livro não encontrado."
+
+    idx_aluno = filtro_aluno.index[0]
+    idx_livro = filtro_livro.index[0]
+
+    estoque_atual = int(df_livros.loc[idx_livro, "estoque"])
+    livros_atual = int(df_alunos.loc[idx_aluno, "livros_com_aluno"])
+    multa_atual = float(df_alunos.loc[idx_aluno, "multa_pendente"])
+
+    if estoque_atual <= 0:
         return False, "Empréstimo bloqueado: Estoque deste exemplar zerado."
-    
-    if aluno["livros_com_aluno"] >= 3:
-        return False, f"Empréstimo bloqueado: O estudante {aluno['nome']} atingiu o limite de 3 livros."
-        
-    if aluno["multa_pendente"] > 0:
-        return False, f"Empréstimo bloqueado: O aluno possui uma multa no valor de R$ {aluno['multa_pendente']:.2f}. O aluno deve pagar sua multa para poder realizar um empréstimo."
-        
-    st.session_state.livros.loc[idx_livro, "estoque"] -= 1
-    st.session_state.alunos.loc[idx_aluno, "livros_com_aluno"] += 1
-    
-    novo_id_emp = int(st.session_state.emprestimos["id_emp"].max() + 1) if not st.session_state.emprestimos.empty else 1
-    novo_emp = pd.DataFrame([{
-        "id_emp": novo_id_emp,
-        "aluno_id": aluno["id"],
-        "aluno_nome": aluno["nome"],
-        "livro_id": livro["id"],
-        "livro_titulo": livro["titulo"],
-        "data_emprestimo": str(date.today()),
-        "data_devolucao_estimada": str(data_estimada),
-        "status": "Ativo"
-    }])
-    
-    st.session_state.emprestimos = pd.concat([st.session_state.emprestimos, novo_emp], ignore_index=True)
-    
+
+    if livros_atual >= 3:
+        return False, f"Empréstimo bloqueado: O estudante {aluno_nome} atingiu o limite de 3 livros."
+
+    if multa_atual > 0:
+        return (
+            False,
+            f"Empréstimo bloqueado: O aluno possui uma multa no valor de R$ {multa_atual:.2f}. "
+            "O aluno deve pagar sua multa para poder realizar um empréstimo.",
+        )
+
+    # Atualiza estoque e quantidade de livros com o aluno
+    st.session_state.livros.loc[idx_livro, "estoque"] = estoque_atual - 1
+    st.session_state.alunos.loc[idx_aluno, "livros_com_aluno"] = livros_atual + 1
+
+    novo_id_emp = (
+        int(st.session_state.emprestimos["id_emp"].max()) + 1
+        if not st.session_state.emprestimos.empty
+        else 1
+    )
+
+    novo_emp = pd.DataFrame([
+        {
+            "id_emp": novo_id_emp,
+            "aluno_id": df_alunos.loc[idx_aluno, "id"],
+            "aluno_nome": aluno_nome,
+            "livro_id": df_livros.loc[idx_livro, "id"],
+            "livro_titulo": livro_titulo,
+            "data_emprestimo": str(date.today()),
+            "data_devolucao_estimada": str(data_estimada),
+            "status": "Ativo",
+            "multa_gerada": 0.0,
+        }
+    ])
+
+    st.session_state.emprestimos = pd.concat(
+        [st.session_state.emprestimos, novo_emp], ignore_index=True
+    )
+
     salvar_dados(st.session_state.livros, ARQUIVO_LIVROS)
     salvar_dados(st.session_state.alunos, ARQUIVO_ALUNOS)
     salvar_dados(st.session_state.emprestimos, ARQUIVO_EMPRESTIMOS)
-    
+
     return True, f"Empréstimo de '{livro_titulo}' para {aluno_nome} realizado com sucesso!"
 
 def registrar_devolucao(id_emp, dias_atraso):
