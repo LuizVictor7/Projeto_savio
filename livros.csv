@@ -1,50 +1,61 @@
 id,titulo,autor,genero,estoque
-2,O Pequeno Príncipe,Antoine de Saint-Exupéry,Infantil,4
-3,1984,George Orwell,Ficção Científica,2
-4,Vidas Secas,Graciliano Ramos,Romance,3
-5,A Revolução dos Bichos,George Orwell,Ficção Científica,3
-6,Capitães da Areia,Jorge Amado,Romance,2
-7,O Cortiço,Aluísio Azevedo,Romance,2
-8,Harry Potter e a Pedra Filosofal,J.K. Rowling,Fantasia,5
-9,O Hobbit,J.R.R. Tolkien,Fantasia,2
-10,A Menina que Roubava Livros,Markus Zusak,Romance,3
-11,Memórias Póstumas de Brás Cubas,Machado de Assis,Romance,2
-12,O Alienista,Machado de Assis,Ficção Científica,4
-13,Percy Jackson e o Ladrão de Raios,Rick Riordan,Fantasia,3
-14,O Diário de Anne Frank,Anne Frank,Biografia,2
-15,Iracema,José de Alencar,Romance,3
-16,O Auto da Compadecida,Ariano Suassuna,Outros,4
-17,Assassinato no Expresso do Oriente,Agatha Christie,Suspense,2
-18,A Hora da Estrela,Clarice Lispector,Romance,2
-19,Duna,Frank Herbert,Ficção Científica,1
-20,Quarto de Despejo,Carolina Maria de Jesus,Biografia,3
-21,Orgulho e Preconceito,Jane Austen,Romance,3
-22,O Iluminado,Stephen King,Suspense,2
-23,Cem Anos de Solidão,Gabriel García Márquez,Romance,2
-24,A Metamorfose,Franz Kafka,Ficção Científica,3
-25,Um Estudo em Vermelho,Arthur Conan Doyle,Suspense,4
-26,Vinte Mil Léguas Submarinas,Júlio Verne,Ficção Científica,2
-27,O Velho e o Mar,Ernest Hemingway,Romance,3
-28,O Código Da Vinci,Dan Brown,Suspense,3
-29,Jogos Vorazes,Suzanne Collins,Ficção Científica,4
-30,Cemitério Maldito,Stephen King,Suspense,2
-31,Grande Sertão: Veredas,Guimarães Rosa,Romance,2
-32,Macunaíma,Mário de Andrade,Outros,3
-33,Triste Fim de Policarpo Quaresma,Lima Barreto,Romance,3
-34,São Bernardo,Graciliano Ramos,Romance,2
-35,O Quinze,Rachel de Queiroz,Romance,3
-36,Gabriela Cravo e Canela,Jorge Amado,Romance,3
-37,Dona Flor e Seus Dois Maridos,Jorge Amado,Romance,2
-38,O Guarani,José de Alencar,Romance,3
-39,Senhora,José de Alencar,Romance,2
-40,A Moreninha,Joaquim Manuel de Macedo,Romance,4
-41,O Ateneu,Raul Pompéia,Romance,2
-42,Os Sertões,Euclides da Cunha,Outros,2
-43,Morte e Vida Severina,João Cabral de Melo Neto,Outros,4
-44,O Sítio do Picapau Amarelo,Monteiro Lobato,Infantil,4
-45,A Paixão Segundo G.H.,Clarice Lispector,Romance,2
-46,Laços de Família,Clarice Lispector,Romance,3
-47,Sagarana,Guimarães Rosa,Romance,2
-48,Quincas Borba,Machado de Assis,Romance,3
-49,Memórias de um Sargento de Milícias,Manuel Antônio de Almeida,Romance,2
-50,Romanceiro da Inconfidência,Cecília Meireles,Outros,2
+1,Dom Casmurro,Machado de Assis,Romance,36
+2,O Pequeno Príncipe,Antoine de Saint-Exupéry,Infantil,19
+3,1984,George Orwell,Ficção Científica,16
+4,Vidas Secas,Graciliano Ramos,Romance,39
+5,A Revolução dos Bichos,George Orwell,Ficção Científica,24
+6,Capitães da Areia,Jorge Amado,Romance,23
+7,O Cortiço,Aluísio Azevedo,Romance,23
+8,Harry Potter e a Pedra Filosofal,J.K. Rowling,Fantasia,20
+9,O Hobbit,J.R.R. Tolkien,Fantasia,38
+10,A Menina que Roubava Livros,Markus Zusak,Romance,19
+11,Memórias Póstumas de Brás Cubas,Machado de Assis,Romance,37
+12,O Alienista,Machado de Assis,Ficção Científica,39
+13,Percy Jackson e o Ladrão de Raios,Rick Riordan,Fantasia,44
+14,O Diário de Anne Frank,Anne Frank,Biografia,33
+15,Iracema,José de Alencar,Romance,18
+16,O Auto da Compadecida,Ariano Suassuna,Outros,34
+17,Assassinato no Expresso do Oriente,Agatha Christie,Suspense,29
+18,A Hora da Estrela,Clarice Lispector,Romance,17
+19,Duna,Frank Herbert,Ficção Científica,16
+20,Quarto de Despejo,Carolina Maria de Jesus,Biografia,18
+21,Orgulho e Preconceito,Jane Austen,Romance,22
+22,O Iluminado,Stephen King,Suspense,23
+23,Cem Anos de Solidão,Gabriel García Márquez,Romance,31
+24,A Metamorfose,Franz Kafka,Ficção Científica,34
+25,Um Estudo em Vermelho,Arthur Conan Doyle,Suspense,16
+26,Vinte Mil Léguas Submarinas,Júlio Verne,Ficção Científica,33
+27,O Velho e o Mar,Ernest Hemingway,Romance,22
+28,O Código Da Vinci,Dan Brown,Suspense,38
+29,Jogos Vorazes,Suzanne Collins,Ficção Científica,36
+30,Cemitério Maldito,Stephen King,Suspense,38
+31,Grande Sertão: Veredas,Guimarães Rosa,Romance,33
+32,Macunaíma,Mário de Andrade,Outros,29
+33,Triste Fim de Policarpo Quaresma,Lima Barreto,Romance,23
+34,São Bernardo,Graciliano Ramos,Romance,30
+35,O Quinze,Rachel de Queiroz,Romance,34
+36,Gabriela Cravo e Canela,Jorge Amado,Romance,24
+37,Dona Flor e Seus Dois Maridos,Jorge Amado,Romance,41
+38,O Guarani,José de Alencar,Romance,43
+39,Senhora,José de Alencar,Romance,16
+40,A Moreninha,Joaquim Manuel de Macedo,Romance,40
+41,O Ateneu,Raul Pompéia,Romance,41
+42,Os Sertões,Euclides da Cunha,Outros,21
+43,Morte e Vida Severina,João Cabral de Melo Neto,Outros,38
+44,O Sítio do Picapau Amarelo,Monteiro Lobato,Infantil,29
+45,A Paixão Segundo G.H.,Clarice Lispector,Romance,26
+46,Laços de Família,Clarice Lispector,Romance,24
+47,Sagarana,Guimarães Rosa,Romance,20
+48,Quincas Borba,Machado de Assis,Romance,22
+49,Memórias de um Sargento de Milícias,Manuel Antônio de Almeida,Romance,40
+50,Romanceiro da Inconfidência,Cecília Meireles,Outros,26
+51,O Morro dos Ventos Uivantes,Emily Brontë,Romance,19
+52,Jane Eyre,Charlotte Brontë,Romance,18
+53,Anna Karenina,Liev Tolstói,Romance,28
+54,Como Água para Chocolate,Laura Esquivel,Romance,19
+55,O Grande Gatsby,F. Scott Fitzgerald,Romance,27
+56,Romeu e Julieta,William Shakespeare,Romance,43
+57,A Culpa é das Estrelas,John Green,Romance,26
+58,Como Eu Era Antes de Você,Jojo Moyes,Romance,35
+59,É Assim que Acaba,Colleen Hoover,Romance,24
+60,Um Amor para Recordar,Nicholas Sparks,Romance,41
