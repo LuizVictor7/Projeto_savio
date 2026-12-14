@@ -9,3 +9,6 @@ python -m streamlit run app.py
 or
 streamlit run app.py
 ##
+Senhas de acesso
+Perfil aluno - senha: alunopsvs
+Perfil bibliotecario - senha: psvsbibli
