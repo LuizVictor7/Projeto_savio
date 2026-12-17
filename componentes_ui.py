@@ -32,7 +32,7 @@ def renderizar_sidebar():
             "Catálogo de Livros", 
             "Gestão de Alunos", 
             "Empréstimos e Devoluções",
-            "Painel de Resumo (Relatório)"
+            "Painel de Resumo"
         ], key="menu_adm")
     else:
         # Para o aluno, fixamos o menu na única opção permitida
