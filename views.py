@@ -230,14 +230,25 @@ def tela_emprestimos():
     else:
         st.success("Nenhum aluno possui multa pendente no momento.")
 
-    st.markdown("---")
+  st.markdown("---")
     st.subheader("Histórico de Empréstimos Ativos e Encerrados")
     if not st.session_state.emprestimos.empty:
-        st.dataframe(st.session_state.emprestimos, use_container_width=True, hide_index=True)
+        filtro_status = st.selectbox(
+            "Filtrar por status:",
+            ["Todos", "Ativo", "Devolvido"],
+        )
+
+        df_hist = st.session_state.emprestimos.copy()
+        if filtro_status != "Todos" and "status" in df_hist.columns:
+            df_hist = df_hist[df_hist["status"].astype(str) == filtro_status]
+
+        if not df_hist.empty:
+            st.dataframe(df_hist, use_container_width=True, hide_index=True)
+        else:
+            st.info(f"Nenhum empréstimo com status '{filtro_status}' encontrado.")
     else:
         st.info("Nenhum histórico registrado.")
-
-
+        
 def tela_relatorio():
     st.title("Painel de Relatório")
     exibir_subtitulo("Indicadores consolidados do acervo, circulação e multas")
