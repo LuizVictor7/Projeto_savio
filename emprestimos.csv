@@ -1,9 +1,9 @@
-id_emp,aluno_id,aluno_nome,livro_id,livro_titulo,data_emprestimo,data_devolucao_estimada,status
-1,127,LEVI GOMES SILVA,49,Memórias de um Sargento de Milícias,2026-12-13,2026-12-27,Ativo
-2,127,LEVI GOMES SILVA,5,A Revolução dos Bichos,2026-12-13,2026-12-27,Ativo
-3,132,MARIA CLARA LIMA DA CRUZ,10,A Menina que Roubava Livros,2026-12-13,2026-12-27,Ativo
-4,105,ANGELLA VIRGINIA CARVALHO DE LIMA,40,A Moreninha,2026-12-13,2026-12-30,Ativo
-5,143,VIVIAN MARIA DA SILVA GOMES,57,A Culpa é das Estrelas,2026-12-13,2026-12-31,Ativo
-6,131,LUIZ VICTOR DE SOUSA SECUNDO,24,A Metamorfose,2026-12-13,2027-01-10,Ativo
-7,108,BRUNA HELLEN DE SOUZA COUTINHO,9,O Hobbit,2026-12-13,2026-12-28,Ativo
-8,113,DAVI DE SOUZA LIMA,23,Cem Anos de Solidão,2026-12-13,2026-12-22,Ativo
+id_emp,aluno_id,aluno_nome,livro_id,livro_titulo,data_emprestimo,data_devolucao_estimada,status,multa_gerada
+1,127,LEVI GOMES SILVA,49,Memórias de um Sargento de Milícias,2026-12-13,2026-12-27,Ativo,0.0
+2,127,LEVI GOMES SILVA,5,A Revolução dos Bichos,2026-12-13,2026-12-27,Ativo,0.0
+3,132,MARIA CLARA LIMA DA CRUZ,10,A Menina que Roubava Livros,2026-12-13,2026-12-27,Ativo,0.0
+4,105,ANGELLA VIRGINIA CARVALHO DE LIMA,40,A Moreninha,2026-12-13,2026-12-30,Ativo,0.0
+5,143,VIVIAN MARIA DA SILVA GOMES,57,A Culpa é das Estrelas,2026-12-13,2026-12-31,Ativo,0.0
+6,131,LUIZ VICTOR DE SOUSA SECUNDO,24,A Metamorfose,2026-12-13,2027-01-10,Ativo,0.0
+7,108,BRUNA HELLEN DE SOUZA COUTINHO,9,O Hobbit,2026-12-13,2026-12-28,Ativo,0.0
+8,113,DAVI DE SOUZA LIMA,23,Cem Anos de Solidão,2026-12-13,2026-12-22,Ativo,0.0
