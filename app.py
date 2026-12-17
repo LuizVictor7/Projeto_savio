@@ -35,7 +35,7 @@ if not st.session_state.autenticado:
                 st.session_state.autenticado = True
                 st.session_state.perfil = "Aluno"
                 st.rerun()
-            elif tipo_usuario == "Bibliotecário":
+            elif tipo_usuario == "Bibliotecario":
                 if senha == "psvsbibli":
                     st.session_state.autenticado = True
                     st.session_state.perfil = "Administrador"
