@@ -22,7 +22,7 @@ id,titulo,autor,genero,estoque
 21,Orgulho e Preconceito,Jane Austen,Romance,22
 22,O Iluminado,Stephen King,Suspense,23
 23,Cem Anos de Solidão,Gabriel García Márquez,Romance,31
-24,A Metamorfose,Franz Kafka,Ficção Científica,34
+24,A Metamorfose,Franz Kafka,Fantasia,34
 25,Um Estudo em Vermelho,Arthur Conan Doyle,Suspense,16
 26,Vinte Mil Léguas Submarinas,Júlio Verne,Ficção Científica,33
 27,O Velho e o Mar,Ernest Hemingway,Romance,22
@@ -30,7 +30,7 @@ id,titulo,autor,genero,estoque
 29,Jogos Vorazes,Suzanne Collins,Ficção Científica,36
 30,Cemitério Maldito,Stephen King,Suspense,38
 31,Grande Sertão: Veredas,Guimarães Rosa,Romance,33
-32,Macunaíma,Mário de Andrade,Outros,29
+32,Macunaíma,Mário de Andrade,Fantasia,29
 33,Triste Fim de Policarpo Quaresma,Lima Barreto,Romance,23
 34,São Bernardo,Graciliano Ramos,Romance,30
 35,O Quinze,Rachel de Queiroz,Romance,34
