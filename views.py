@@ -1,13 +1,16 @@
-from datetime import timedelta
-from datetime import date
-
-import streamlit as st
+from datetime import date, timedelta
 import pandas as pd
+import streamlit as st
 from componentes_ui import exibir_citacao_diaria, exibir_subtitulo
 from servicos import (
-    cadastrar_livro, excluir_livro, cadastrar_aluno,
-    realizar_emprestimo, registrar_devolucao, quitar_multa_aluno
+    cadastrar_aluno,
+    cadastrar_livro,
+    excluir_livro,
+    quitar_multa_aluno,
+    realizar_emprestimo,
+    registrar_devolucao,
 )
+
 
 def tela_catalogo():
     st.title("Catálogo e Consulta de Livros")
@@ -21,7 +24,15 @@ def tela_catalogo():
                 f_autor = st.text_input("Autor")
                 f_genero = st.selectbox(
                     "Gênero",
-                    ["Romance", "Ficção Científica", "Infantil", "Didático", "Suspense", "Biografia", "Outros"],
+                    [
+                        "Romance",
+                        "Ficção Científica",
+                        "Infantil",
+                        "Didático",
+                        "Suspense",
+                        "Biografia",
+                        "Outros",
+                    ],
                 )
                 f_estoque = st.number_input("Quantidade em Estoque", min_value=0, value=1, step=1)
 
@@ -42,17 +53,15 @@ def tela_catalogo():
     df_exibir = st.session_state.livros
     if pesquisa_livro and not df_exibir.empty:
         df_exibir = df_exibir[
-            df_exibir["titulo"].str.contains(pesquisa_livro, case=False, na=False)
-            | df_exibir["autor"].str.contains(pesquisa_livro, case=False, na=False)
+            df_exibir["titulo"].astype(str).str.contains(pesquisa_livro, case=False, na=False)
+            | df_exibir["autor"].astype(str).str.contains(pesquisa_livro, case=False, na=False)
         ]
 
-    # Tabela padrão igual às outras telas
     if not df_exibir.empty:
         st.dataframe(df_exibir, use_container_width=True, hide_index=True)
     else:
         st.info("Nenhum livro encontrado com o filtro atual.")
 
-    # Exclusão para Administrador sem alterar o formato da tabela
     if st.session_state.perfil == "Administrador" and not df_exibir.empty:
         st.markdown("---")
         st.subheader("Excluir Livro do Acervo")
@@ -60,15 +69,19 @@ def tela_catalogo():
         livro_para_excluir = st.selectbox("Selecione o livro para excluir", titulos_disponiveis)
 
         if st.button("Excluir Livro Selecionado"):
-            excluir_livro(livro_para_excluir)
-            st.success(f"Livro '{livro_para_excluir}' excluído com sucesso!")
-            st.rerun()
+            sucesso, msg = excluir_livro(livro_para_excluir)
+            if sucesso:
+                st.success(msg)
+                st.rerun()
+            else:
+                st.error(msg)
+
 
 def tela_alunos():
     st.title("Gestão e Base de Alunos")
     exibir_subtitulo("Cadastro e acompanhamento dos estudantes matriculados")
     exibir_citacao_diaria()
-    
+
     with st.expander("Cadastrar Novo Aluno", expanded=True):
         with st.form("form_aluno"):
             a_nome = st.text_input("Nome Completo do Aluno")
@@ -80,37 +93,47 @@ def tela_alunos():
                     st.rerun()
                 else:
                     st.error(msg)
-                    
+
     st.markdown("---")
     st.subheader("Alunos Matriculados")
     pesquisa_aluno = st.text_input("Filtrar aluno por nome:")
-    
+
     df_alunos_exibir = st.session_state.alunos
-    if pesquisa_aluno:
-        df_alunos_exibir = df_alunos_exibir[df_alunos_exibir["nome"].str.contains(pesquisa_aluno, case=False, na=False)]
-        
-    st.dataframe(df_alunos_exibir, use_container_width=True)
+    if pesquisa_aluno and not df_alunos_exibir.empty:
+        df_alunos_exibir = df_alunos_exibir[
+            df_alunos_exibir["nome"].astype(str).str.contains(pesquisa_aluno, case=False, na=False)
+        ]
+
+    st.dataframe(df_alunos_exibir, use_container_width=True, hide_index=True)
+
 
 def tela_emprestimos():
     st.title("Controle Operacional de Empréstimos")
     exibir_subtitulo("Controle de saídas, devoluções, multas e quitações")
     exibir_citacao_diaria()
-    
+
     col_e1, col_e2 = st.columns(2)
-    
+
     with col_e1:
         st.subheader("Realizar Empréstimo")
         with st.form("form_emp"):
-            alunos_disponiveis = st.session_state.alunos["nome"].tolist() if not st.session_state.alunos.empty else []
-            livros_disponiveis = st.session_state.livros[st.session_state.livros["estoque"] > 0]["titulo"].tolist()
-            
+            alunos_disponiveis = (
+                st.session_state.alunos["nome"].tolist()
+                if not st.session_state.alunos.empty
+                else []
+            )
+            livros_disponiveis = (
+                st.session_state.livros[st.session_state.livros["estoque"] > 0]["titulo"].tolist()
+                if not st.session_state.livros.empty
+                else []
+            )
+
             sel_aluno = st.selectbox("Aluno", alunos_disponiveis)
             sel_livro = st.selectbox("Livro Disponível", livros_disponiveis)
-            
-            # Caixa de seleção da data estimada de devolução (padrão de 14 dias)
+
             data_padrao = date.today() + timedelta(days=14)
             sel_data_estimada = st.date_input("Data Estimada de Devolução", value=data_padrao)
-            
+
             btn_realizar = st.form_submit_button("Efetivar Empréstimo")
             if btn_realizar:
                 if not alunos_disponiveis or not livros_disponiveis:
@@ -122,76 +145,126 @@ def tela_emprestimos():
                         st.rerun()
                     else:
                         st.error(msg)
-                        
+
     with col_e2:
         st.subheader("Registrar Devolução")
-        ativos = st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"] if not st.session_state.emprestimos.empty else pd.DataFrame()
-        
+        ativos = (
+            st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"]
+            if not st.session_state.emprestimos.empty
+            else pd.DataFrame()
+        )
+
         if not ativos.empty:
-            opcoes_emp = ativos.apply(lambda x: f"ID: {x['id_emp']} | {x['aluno_nome']} - {x['livro_titulo']} (Devolução: {x['data_devolucao_estimada']})", axis=1).tolist()
+            if "data_devolucao_estimada" in ativos.columns:
+                opcoes_emp = ativos.apply(
+                    lambda x: (
+                        f"ID: {x['id_emp']} | {x['aluno_nome']} - {x['livro_titulo']} "
+                        f"(Devolução: {x['data_devolucao_estimada']})"
+                    ),
+                    axis=1,
+                ).tolist()
+            else:
+                opcoes_emp = ativos.apply(
+                    lambda x: f"ID: {x['id_emp']} | {x['aluno_nome']} - {x['livro_titulo']}",
+                    axis=1,
+                ).tolist()
+
             emp_escolhido = st.selectbox("Selecione o Empréstimo Ativo", opcoes_emp)
-            
+
             with st.form("form_dev"):
-                dias_atraso = st.number_input("Dias de Atraso (Multa R$ 2,50/dia)", min_value=0, value=0, step=1)
+                dias_atraso = st.number_input(
+                    "Dias de Atraso (Multa R$ 2,50/dia)", min_value=0, value=0, step=1
+                )
                 btn_dev = st.form_submit_button("Confirmar Devolução")
-                
+
                 if btn_dev:
                     id_ext = int(emp_escolhido.split("|")[0].replace("ID:", "").strip())
-                    _, multa = registrar_devolucao(id_ext, dias_atraso)
-                    if multa > 0:
-                        st.warning(f"Devolução registrada com atraso! Aplicada multa de R$ {multa:.2f}.")
+                    sucesso_dev, multa = registrar_devolucao(id_ext, dias_atraso)
+                    if sucesso_dev:
+                        if multa > 0:
+                            st.warning(
+                                f"Devolução registrada com atraso! Aplicada multa de R$ {multa:.2f}."
+                            )
+                        else:
+                            st.success("Devolução realizada pontualmente sem multas!")
+                        st.rerun()
                     else:
-                        st.success("Devolução realizada pontualmente sem multas!")
-                    st.rerun()
+                        st.error("Não foi possível registrar a devolução.")
         else:
             st.info("Não há empréstimos ativos para devolução no momento.")
 
     st.markdown("---")
     st.subheader("Quitação de Multas Pendentes")
-    alunos_com_multa = st.session_state.alunos[st.session_state.alunos["multa_pendente"] > 0] if not st.session_state.alunos.empty else pd.DataFrame()
-    
+    alunos_com_multa = (
+        st.session_state.alunos[st.session_state.alunos["multa_pendente"] > 0]
+        if not st.session_state.alunos.empty
+        else pd.DataFrame()
+    )
+
     if not alunos_com_multa.empty:
         with st.form("form_quitar_multa"):
-            aluno_multado = st.selectbox("Selecione o Aluno com Multa", alunos_com_multa["nome"].tolist())
-            valor_atual = alunos_com_multa[alunos_com_multa["nome"] == aluno_multado]["multa_pendente"].values[0]
+            aluno_multado = st.selectbox(
+                "Selecione o Aluno com Multa", alunos_com_multa["nome"].tolist()
+            )
+            valor_atual = float(
+                alunos_com_multa[alunos_com_multa["nome"] == aluno_multado]["multa_pendente"].values[0]
+            )
             st.info(f"O aluno selecionado possui uma multa pendente de: **R$ {valor_atual:.2f}**")
-            
+
             btn_quitar = st.form_submit_button("Confirmar Pagamento da Multa")
             if btn_quitar:
                 quitar_multa_aluno(aluno_multado)
-                st.success(f"Multa de {aluno_multado} quitada com sucesso! O aluno foi desbloqueado para novos empréstimos.")
+                st.success(
+                    f"Multa de {aluno_multado} quitada com sucesso! "
+                    "O aluno foi desbloqueado para novos empréstimos."
+                )
                 st.rerun()
     else:
         st.success("Nenhum aluno possui multa pendente no momento.")
-            
+
     st.markdown("---")
     st.subheader("Histórico de Empréstimos Ativos e Encerrados")
     if not st.session_state.emprestimos.empty:
-        st.dataframe(st.session_state.emprestimos, use_container_width=True)
+        st.dataframe(st.session_state.emprestimos, use_container_width=True, hide_index=True)
     else:
         st.info("Nenhum histórico registrado.")
-        
+
+
 def tela_relatorio():
     st.title("Painel de Relatório")
-    
-    col1, col2, col3, col4 = st.columns(4)
-    
-    total_livros = st.session_state.livros["estoque"].sum() if not st.session_state.livros.empty else 0
-    total_alunos = len(st.session_state.alunos)
-    
-    ativos_df = st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"] if not st.session_state.emprestimos.empty else pd.DataFrame()
-    total_ativos = len(ativos_df)
-    
-    receita_total = float(st.session_state.alunos["multa_pendente"].sum()) if not st.session_state.alunos.empty and "multa_pendente" in st.session_state.alunos.columns else 0.0
+    exibir_subtitulo("Indicadores consolidados do acervo, circulação e multas")
+    exibir_citacao_diaria()
 
-    # Cálculo da receita acumulada (multas já registradas no histórico + saldo pendente)
+    col1, col2, col3 = st.columns(3)
+
+    total_livros = (
+        int(st.session_state.livros["estoque"].sum())
+        if not st.session_state.livros.empty and "estoque" in st.session_state.livros.columns
+        else 0
+    )
+    total_alunos = len(st.session_state.alunos)
+
+    ativos_df = (
+        st.session_state.emprestimos[st.session_state.emprestimos["status"] == "Ativo"]
+        if not st.session_state.emprestimos.empty and "status" in st.session_state.emprestimos.columns
+        else pd.DataFrame()
+    )
+    total_ativos = len(ativos_df)
+
+    receita_total = (
+        float(st.session_state.alunos["multa_pendente"].sum())
+        if not st.session_state.alunos.empty and "multa_pendente" in st.session_state.alunos.columns
+        else 0.0
+    )
+
     multas_registradas_emp = (
         float(st.session_state.emprestimos["multa_gerada"].fillna(0).sum())
-        if not st.session_state.emprestimos.empty and "multa_gerada" in st.session_state.emprestimos.columns
+        if not st.session_state.emprestimos.empty
+        and "multa_gerada" in st.session_state.emprestimos.columns
         else 0.0
     )
     receita_acumulada = max(multas_registradas_emp, receita_total)
-    
+
     with col1:
         st.metric("Total de Exemplares", total_livros)
     with col2:
@@ -199,7 +272,6 @@ def tela_relatorio():
     with col3:
         st.metric("Pendências Ativas", total_ativos)
 
-    # Coluna ao lado/abaixo para exibir a receita acumulada com todas as multas
     col_r1, col_r2 = st.columns(2)
     with col_r1:
         st.metric("Receita de Multas Pendentes", f"R$ {receita_total:.2f}")
@@ -208,17 +280,17 @@ def tela_relatorio():
 
     st.markdown("---")
     st.subheader("Livros com Maior Volume de Empréstimos")
-    if not st.session_state.emprestimos.empty:
+    if not st.session_state.emprestimos.empty and "livro_titulo" in st.session_state.emprestimos.columns:
         ranking = st.session_state.emprestimos["livro_titulo"].value_counts().reset_index()
         ranking.columns = ["Título do Livro", "Total de Empréstimos"]
-        st.dataframe(ranking, use_container_width=True)
+        st.dataframe(ranking, use_container_width=True, hide_index=True)
     else:
         st.info("Nenhum dado de empréstimo registrado.")
-        
+
     st.subheader("Alertas de Estoque Baixo")
-    if not st.session_state.livros.empty:
+    if not st.session_state.livros.empty and "estoque" in st.session_state.livros.columns:
         escassez = st.session_state.livros[st.session_state.livros["estoque"] <= 1]
         if not escassez.empty:
-            st.dataframe(escassez, use_container_width=True)
+            st.dataframe(escassez, use_container_width=True, hide_index=True)
         else:
             st.success("Nenhum livro em situação crítica de estoque no momento.")
