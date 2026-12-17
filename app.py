@@ -54,5 +54,5 @@ elif menu == "Gestão de Alunos":
     tela_alunos()
 elif menu == "Empréstimos e Devoluções":
     tela_emprestimos()
-elif menu == "Painel de Resumo (Relatório)":
+elif menu == "Painel de Resumo":
     tela_relatorio()
