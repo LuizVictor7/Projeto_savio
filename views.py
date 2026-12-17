@@ -31,6 +31,7 @@ def tela_catalogo():
                         "Didático",
                         "Suspense",
                         "Biografia",
+                        "Fantasia",
                         "Outros",
                     ],
                 )
@@ -48,19 +49,52 @@ def tela_catalogo():
         st.markdown("---")
 
     st.subheader("Consultar / Filtrar Acervo")
-    pesquisa_livro = st.text_input("Pesquisar por título ou autor:")
 
-    df_exibir = st.session_state.livros
-    if pesquisa_livro and not df_exibir.empty:
+    df_base = st.session_state.livros
+    generos_padrao = [
+        "Romance",
+        "Ficção Científica",
+        "Infantil",
+        "Didático",
+        "Suspense",
+        "Biografia",
+        "Fantasia",
+        "Outros",
+    ]
+    generos_csv = (
+        df_base["genero"].dropna().astype(str).str.strip().unique().tolist()
+        if not df_base.empty and "genero" in df_base.columns
+        else []
+    )
+    lista_generos = ["Todos"] + sorted({g for g in (generos_padrao + generos_csv) if g})
+
+    col_busca, col_genero = st.columns([2, 1])
+    with col_busca:
+        pesquisa_livro = st.text_input("Pesquisar por título, autor ou gênero:")
+    with col_genero:
+        genero_selecionado = st.selectbox("Filtrar por gênero:", lista_generos)
+
+    df_exibir = df_base.copy() if not df_base.empty else pd.DataFrame()
+
+    if not df_exibir.empty and genero_selecionado != "Todos" and "genero" in df_exibir.columns:
         df_exibir = df_exibir[
-            df_exibir["titulo"].astype(str).str.contains(pesquisa_livro, case=False, na=False)
-            | df_exibir["autor"].astype(str).str.contains(pesquisa_livro, case=False, na=False)
+            df_exibir["genero"].astype(str).str.strip().str.lower() == genero_selecionado.lower()
         ]
+
+    if not df_exibir.empty and pesquisa_livro.strip():
+        termo = pesquisa_livro.strip()
+        mascara = pd.Series(False, index=df_exibir.index)
+        for col in ["titulo", "autor", "genero"]:
+            if col in df_exibir.columns:
+                mascara = mascara | df_exibir[col].astype(str).str.contains(
+                    termo, case=False, na=False
+                )
+        df_exibir = df_exibir[mascara]
 
     if not df_exibir.empty:
         st.dataframe(df_exibir, use_container_width=True, hide_index=True)
     else:
-        st.info("Nenhum livro encontrado com o filtro atual.")
+        st.info("Nenhum livro encontrado com os filtros atuais.")
 
     if st.session_state.perfil == "Administrador" and not df_exibir.empty:
         st.markdown("---")
