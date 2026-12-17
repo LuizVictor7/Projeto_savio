@@ -1,4 +1,8 @@
+import base64
+import json
 import os
+import urllib.error
+import urllib.request
 import pandas as pd
 import streamlit as st
 
@@ -50,8 +54,76 @@ def carregar_dados(caminho, padrao_registros, colunas, ints=(), floats=()):
     return _preparar_df(pd.DataFrame(padrao_registros), colunas, ints, floats)
 
 
+def _config_github():
+    try:
+        if "github" in st.secrets:
+            sec = st.secrets["github"]
+            token = sec.get("token", "").strip()
+            repo = sec.get("repo", "").strip()
+            branch = sec.get("branch", "main").strip() or "main"
+            if token and repo:
+                return token, repo, branch
+    except Exception:
+        pass
+    return None
+
+
+def _sincronizar_github(caminho_arquivo, conteudo_texto):
+    cfg = _config_github()
+    if not cfg:
+        return
+
+    token, repo, branch = cfg
+    caminho_limpo = caminho_arquivo.lstrip("./")
+    url = f"https://api.github.com/repos/{repo}/contents/{caminho_limpo}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "streamlit-biblioteca-psvs",
+    }
+
+    sha_atual = None
+    try:
+        req_get = urllib.request.Request(f"{url}?ref={branch}", headers=headers, method="GET")
+        with urllib.request.urlopen(req_get, timeout=10) as resp:
+            dados_get = json.loads(resp.read().decode("utf-8"))
+            sha_atual = dados_get.get("sha")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            st.warning(f"Não foi possível consultar {caminho_limpo} no GitHub (HTTP {e.code}).")
+            return
+    except Exception as e:
+        st.warning(f"Falha ao conectar ao GitHub para {caminho_limpo}: {e}")
+        return
+
+    payload = {
+        "message": f"Atualiza {caminho_limpo} via Streamlit",
+        "content": base64.b64encode(conteudo_texto.encode("utf-8")).decode("ascii"),
+        "branch": branch,
+    }
+    if sha_atual:
+        payload["sha"] = sha_atual
+
+    try:
+        req_put = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={**headers, "Content-Type": "application/json"},
+            method="PUT",
+        )
+        with urllib.request.urlopen(req_put, timeout=10):
+            pass
+    except urllib.error.HTTPError as e:
+        st.warning(f"Não foi possível salvar {caminho_limpo} no GitHub (HTTP {e.code}).")
+    except Exception as e:
+        st.warning(f"Erro ao enviar {caminho_limpo} para o GitHub: {e}")
+
+
 def salvar_dados(df, caminho):
-    df.to_csv(caminho, index=False)
+    conteudo_csv = df.to_csv(index=False)
+    with open(caminho, "w", encoding="utf-8") as f:
+        f.write(conteudo_csv)
+    _sincronizar_github(caminho, conteudo_csv)
 
 
 def inicializar_estado():
