@@ -51,35 +51,9 @@ def tela_catalogo():
     st.subheader("Consultar / Filtrar Acervo")
 
     df_base = st.session_state.livros
-    generos_padrao = [
-        "Romance",
-        "Ficção Científica",
-        "Infantil",
-        "Didático",
-        "Suspense",
-        "Biografia",
-        "Fantasia",
-        "Outros",
-    ]
-    generos_csv = (
-        df_base["genero"].dropna().astype(str).str.strip().unique().tolist()
-        if not df_base.empty and "genero" in df_base.columns
-        else []
-    )
-    lista_generos = ["Todos"] + sorted({g for g in (generos_padrao + generos_csv) if g})
-
-    col_busca, col_genero = st.columns([2, 1])
-    with col_busca:
-        pesquisa_livro = st.text_input("Pesquisar por título, autor ou gênero:")
-    with col_genero:
-        genero_selecionado = st.selectbox("Filtrar por gênero:", lista_generos)
+    pesquisa_livro = st.text_input("Pesquisar por título, autor ou gênero:")
 
     df_exibir = df_base.copy() if not df_base.empty else pd.DataFrame()
-
-    if not df_exibir.empty and genero_selecionado != "Todos" and "genero" in df_exibir.columns:
-        df_exibir = df_exibir[
-            df_exibir["genero"].astype(str).str.strip().str.lower() == genero_selecionado.lower()
-        ]
 
     if not df_exibir.empty and pesquisa_livro.strip():
         termo = pesquisa_livro.strip()
